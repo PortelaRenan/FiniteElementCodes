@@ -60,5 +60,4 @@ for i, xi in enumerate(xi_pts):
     B = np.array([(2*xi - 1), (2*xi + 1), -4*xi]) / L
     stress[i] = E * (B @ displacements)
 
-np.set_printoptions(precision=4)
 print(f'Stress = {stress / 1e6}')   # MPa
