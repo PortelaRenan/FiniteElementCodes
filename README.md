@@ -174,7 +174,8 @@ Logan, D. L. *A First Course in the Finite Element Method*, 6th ed., Cengage Lea
 Code is released under the MIT License (see `LICENSE`). Book content, figures, and problem text remain the property of the publisher and are not reproduced here.
 
 ## Contact
+**Renan Portela**, PhD in Mechanical Engineering (University of Waterloo, Canada) · Master's in Mechanical Engineering (UNICAMP)
 
-**Your Name**: [LinkedIn](https://linkedin.com/in/your-profile) | [Email](mailto:you@example.com)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/renan-miranda-portela/)
 
 Feedback, corrections, and suggestions are welcome through issues or pull requests.
