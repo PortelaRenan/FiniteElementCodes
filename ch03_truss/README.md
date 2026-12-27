@@ -61,10 +61,10 @@ pip install numpy matplotlib
 
 ## Usage
 
-Run the script from this folder (replace `truss.py` with the actual file name):
+Run the script from the repository root:
 
 ```bash
-python truss.py
+python "ch03_truss/Question 3.12.py"
 ```
 
 Two figures are displayed; nothing is written to disk by default.

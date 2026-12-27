@@ -51,6 +51,54 @@ def beamPlot(displacements, reaction, nodeCoordinates: list[tuple[float, float]]
     plt.tight_layout()
     plt.show()
 
+def beamResults(displacements, reaction, nodeCoordinates, xMoment, M) -> None:
+    """
+    Plot the nodal displacements, the nodal reactions and the bending moment
+    diagram computed inside the elements (see calculateBendingMoment).
+
+    Parameters:
+        displacements   : global displacement vector [v1, theta1, v2, theta2, ...]
+        reaction        : global reaction vector, flat or reshaped to (n, 2)
+        nodeCoordinates : nodal x coordinates
+        xMoment         : x coordinates where the bending moment was evaluated
+        M               : bending moment values at xMoment
+
+    Returns:
+        None
+    """
+    reaction = np.asarray(reaction).reshape((-1, 2))
+
+    fig, (ax1, ax2, ax3) = plt.subplots(3, 1, figsize=(10, 8))
+
+    # displacement
+    xDis = np.asarray(displacements).reshape((-1, 2))[:, 0]
+    ax1.plot(nodeCoordinates, xDis, 'o-')
+    ax1.axhline(0, color='black', linewidth=0.8)
+    ax1.set_xlabel('Beam coordinate, x (m)')
+    ax1.set_ylabel('Displacement (m)')
+    ax1.set_title('Nodal Displacement')
+    ax1.grid(True)
+
+    # nodal reactions (transverse force)
+    ax2.stem(nodeCoordinates, reaction[:, 0])
+    ax2.axhline(0, color='black', linewidth=0.8)
+    ax2.set_xlabel('Beam coordinate, x (m)')
+    ax2.set_ylabel('Force (N)')
+    ax2.set_title('Nodal Reactions')
+    ax2.grid(True)
+
+    # bending moment diagram from the element solution
+    ax3.plot(xMoment, M, linewidth=2)
+    ax3.fill_between(xMoment, 0, M, alpha=0.2)
+    ax3.axhline(0, color='black', linewidth=0.8)
+    ax3.set_xlabel('Beam coordinate, x (m)')
+    ax3.set_ylabel('Bending moment (N·m)')
+    ax3.set_title('Bending Moment Diagram')
+    ax3.grid(True)
+
+    plt.tight_layout()
+    plt.show()
+
 def plotTruss(nodeCoordinates, elementNodes, displacements, scale=None):
     u = displacements.reshape((-1, 2))                # (numberNodes, 2): [ux, uy]
     deformed = nodeCoordinates + (scale or 1)*u
