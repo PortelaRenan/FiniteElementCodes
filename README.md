@@ -1,169 +1,71 @@
 # Finite Element Method in Python
 
-Python implementations and worked solutions to selected problems from **Daryl L. Logan, *A First Course in the Finite Element Method*, 6th Edition** (Cengage Learning).
+Python solutions to selected examples and problems from **Daryl L. Logan, *A First Course in the Finite Element Method*, 6th Edition** (Cengage Learning), built on a small finite element library written from scratch.
 
-Every problem is solved with a small, readable FE library written from scratch (no black-box solvers), then **verified** against an analytical solution, the textbook's answer, or an independent solver. The goal is to show the full path from theory to working code: derivation, implementation, verification, and interpretation.
+The element matrices, shape functions, B-matrices, Gauss quadrature and assembly are all coded by hand with NumPy, with no FE package underneath. The aim is to show the path from theory to working code.
 
-> **Disclaimer:** This is an independent study project. It is not affiliated with or endorsed by the author or publisher. Problem statements are paraphrased, and all solutions and code are my own work. Please buy the book to follow along.
-
----
-
-## Highlights
-
-- From-scratch FE library: bar, 2D/3D truss, beam, frame, CST and Q4 elements
-- Hand derivations (scanned notes) alongside the code
-- Weighted residual methods (collocation, Galerkin, least squares) compared against exact solutions
-- Symmetry and boundary-condition handling demonstrated on real textbook problems
-- Automated tests that check every solution against known results
-- Plots of deformed shapes, stress distributions, and convergence studies
+> **Disclaimer:** This is an independent study project. It is not affiliated with or endorsed by the author or publisher. Problem statements are not reproduced here, and the code is my own work. Please use the book to follow along.
 
 ---
 
-## Repository structure
+## What's in the repository
 
-```
-.
-├── fem/                    # Reusable FE library
-│   ├── elements/           # bar.py, truss2d.py, truss3d.py, beam.py, frame.py, cst.py, q4.py
-│   ├── assembly.py         # Global stiffness assembly
-│   ├── boundary.py         # Constraints (elimination / penalty), symmetry
-│   ├── loads.py            # Nodal forces, energy-equivalent distributed loads
-│   ├── solver.py           # Linear solver and post-processing
-│   └── plotting.py         # Deformed shape and stress plots
-├── ch02_stiffness_method/
-├── ch03_truss/
-│   ├── p3_46/              # Each problem: README.md, solve.py, notes/
-│   ├── p3_58/
-│   └── p3_60_weighted_residuals/
-├── ch04_beams/
-├── ch05_frames_grids/
-├── ch06_plane_stress_strain/
-├── ...                     # Further chapters
-├── tests/                  # pytest suite (analytical and textbook checks)
-├── docs/                   # Theory notes and derivations
-├── requirements.txt
-└── README.md
-```
-
-Each problem folder contains:
-
-| File | Purpose |
-|---|---|
-| `README.md` | Problem summary, method, results table, verification |
-| `solve.py` | Script that reproduces the results |
-| `notes/` | Hand derivations (scans or LaTeX) |
-
----
-
-## Progress
-
-Mark each chapter as work is completed. Chapter titles follow the book's table of contents; adjust if your edition differs.
-
-| Ch. | Topic | Status |
+| Folder | Topic | Contents |
 |---|---|---|
-| 2 | Introduction to the stiffness (displacement) method | ☐ |
-| 3 | Development of truss equations (incl. weighted residual methods) | ☐ |
-| 4 | Development of beam equations | ☐ |
-| 5 | Frame and grid equations | ☐ |
-| 6 | Plane stress and plane strain (CST) | ☐ |
-| 7 | Practical considerations in modeling | ☐ |
-| 8 | Linear-strain triangle | ☐ |
-| 9 | Axisymmetric elements | ☐ |
-| 10 | Isoparametric formulation (Q4) | ☐ |
-| 11 | Three-dimensional stress analysis | ☐ |
-| 13 | Heat transfer and mass transport | ☐ |
-| 15 | Thermal stress | ☐ |
-| 16 | Structural dynamics | ☐ |
+| [`ch03_truss/`](ch03_truss) | Bars and plane trusses | 1 example, 8 problems, incl. a tapered bar with a mesh convergence study ([README](ch03_truss/README.md)) |
+| [`ch04_beams/`](ch04_beams) | Euler-Bernoulli beams | 11 examples, 11 problems: distributed and triangular loads, internal hinges, symmetry, bending moment diagrams |
+| [`ch06_plane_stress_strain/`](ch06_plane_stress_strain) | Plane stress and strain, CST | 3 examples, 7 problems: element stiffness, stresses, principal stresses |
+| [`ch10_isometric/`](ch10_isometric) | Isoparametric formulation | 4 examples, 2 problems, and 4 Jupyter notebooks (1D 2-, 3- and 4-node elements, Q4) |
+| [`ch13_heat_transfer/`](ch13_heat_transfer) | 1D heat conduction and convection | 4 examples |
 
----
+### The `fem/` library
 
-## Featured problems
+```
+fem/
+├── elements/
+│   ├── bar.py        # 1D bar and 2D truss element stiffness and assembly
+│   ├── beam.py       # Euler-Bernoulli and Timoshenko beams, hinged ends,
+│   │                 # consistent nodal loads, bending moment recovery
+│   ├── cst.py        # Constant-strain triangle: area, B-matrix, principal stresses
+│   ├── Q4.py         # 4-node isoparametric quadrilateral: shape functions, Jacobian, B-matrix
+│   └── heat.py       # 1D heat conduction: nodal temperatures, heat flux
+├── constitutiveMatrix.py   # Plane stress, plane strain, isotropic and orthotropic D matrices
+├── gauss.py                # Gauss-Legendre points and weights on any interval
+├── momentOfInertia.py      # Section properties
+├── displacementResults.py  # Formatted result tables
+└── plotting.py             # Beam, truss and CST result plots
+```
 
-### Problem 3.46: Truss solved using symmetry
-Plane truss with a central load. Only half the structure is modeled, using roller conditions on the symmetry axis and a halved load and member area on the axis member. The results are checked against full-model equilibrium and member compatibility.
+## Results
 
-### Problem 3.58: Energy-equivalent nodal forces
-Consistent nodal loads for linearly and quadratically varying distributed loads, computed by integrating the shape functions. Verified by confirming that the nodal forces sum to the total applied load.
+| Tapered bar: error at the free end vs number of elements (ch. 3) | CST mesh, original and deformed (ch. 6) |
+|:---:|:---:|
+| ![Convergence](docs/img/tapered_bar_convergence.png) | ![CST](docs/img/cst_deformed_mesh.png) |
 
-### Problem 3.60: Tapered bar with weighted residuals
-A variable-area bar solved with a cubic polynomial using **collocation**, **Galerkin**, and **least squares**. Tip displacements are compared against the exact solution (u′ = P/(EA)), with error and convergence discussed.
+The tapered-bar error falls by about a factor of 4 each time the mesh is halved, which is the second-order convergence expected for linear bar elements with a midpoint area.
 
-*(Add further featured problems here, each with a one-line description and a result image.)*
+## How to run
 
----
-
-## Results gallery
-
-Add images here once generated:
-
-| Deformed truss | Stress contour | Convergence study |
-|---|---|---|
-| `docs/img/truss.png` | `docs/img/stress.png` | `docs/img/convergence.png` |
-
----
-
-## Installation
+**Requirements:** Python 3.10 or later, NumPy and Matplotlib (Jupyter and SymPy for the notebooks).
 
 ```bash
-git clone https://github.com/<your-username>/<repo-name>.git
-cd <repo-name>
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+git clone https://github.com/PortelaRenan/FiniteElementCodes.git
+cd FiniteElementCodes
+pip install numpy matplotlib jupyter sympy
+python "ch06_plane_stress_strain/Example 6.02.py"
 ```
 
-**Requirements:** Python 3.10+, NumPy, SciPy, Matplotlib, SymPy, pytest.
+Each script adds the repository root to the Python path, so it can be run from any folder. Results are printed to the console, and some scripts open plots.
 
-## Usage
+## How results are checked
 
-Run any problem script directly:
-
-```bash
-python ch03_truss/p3_46/solve.py
-```
-
-Minimal example using the library:
-
-```python
-from fem.elements.truss2d import Truss2D
-from fem.assembly import assemble
-from fem.solver import solve
-
-# Define nodes, elements, supports, and loads, then:
-K = assemble(nodes, elements)
-U, reactions = solve(K, loads, fixed_dofs)
-```
-
-## Testing
-
-```bash
-pytest -v
-```
-
-Tests compare computed results with analytical solutions and textbook answers, and run automatically on every push via GitHub Actions.
-
----
-
-## Verification approach
-
-1. **Analytical:** closed-form solutions where available (bars, beams, tapered bars)
-2. **Equilibrium:** global and nodal force balance checked in code
-3. **Textbook answers:** compared to the book's published results
-4. **Independent solver:** selected problems cross-checked with an open-source solver such as CalculiX or FEniCS
-
-Each problem README states which checks were applied and the observed error.
-
----
+Each script prints the quantities the book asks for (displacements, reactions, stresses, temperatures), so they can be compared with the book's answers. The tapered bar in chapter 3 is also compared with its closed-form solution. There is no automated test suite yet.
 
 ## Roadmap
 
-- [ ] Complete Chapters 2 to 6 problem sets
-- [ ] Add convergence studies (h-refinement) for beam and plane stress elements
-- [ ] Add modal analysis and time-dependent heat transfer
-- [ ] Capstone: bracket with stress concentration and mesh sensitivity study
-- [ ] Jupyter notebooks with narrated walkthroughs
-
----
+- Automated tests that compare each script's results with the book's answers, run by GitHub Actions
+- Convergence studies for the beam and Q4 elements
+- More chapters (frames, linear-strain triangle, axisymmetric elements, structural dynamics)
 
 ## Reference
 
@@ -171,11 +73,12 @@ Logan, D. L. *A First Course in the Finite Element Method*, 6th ed., Cengage Lea
 
 ## License
 
-Code is released under the MIT License (see `LICENSE`). Book content, figures, and problem text remain the property of the publisher and are not reproduced here.
+Code is released under the MIT License (see [`LICENSE`](LICENSE)). Book content, figures and problem text remain the property of the publisher and are not reproduced here.
 
 ## Contact
+
 **Renan Portela**, PhD in Mechanical Engineering (University of Waterloo, Canada) · Master's in Mechanical Engineering (UNICAMP)
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/renan-miranda-portela/)
 
-Feedback, corrections, and suggestions are welcome through issues or pull requests.
+Feedback, corrections and suggestions are welcome through issues or pull requests.
